@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ebook Interativo: Fundamentos da Contabilidade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Flip card animation for interactive elements */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .group:hover .group-hover\:rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* Smooth transitions */
+        .chapter-content { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .chapter-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Cover Page Transition */
+        .cover-fade-out { opacity: 0; pointer-events: none; visibility: hidden; transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Capa de Acesso (Cover Page) -->
+    <div id="cover-page" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white transition-all duration-700 ease-in-out">
+        <div class="max-w-3xl text-center p-8 relative w-full">
+            <!-- Background Icon / Watermark -->
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
+                <i data-lucide="book-open" class="w-64 h-64 md:w-96 md:h-96"></i>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="relative z-10 animate-[fadeIn_1s_ease-in-out]">
+                <span class="inline-block py-1.5 px-4 rounded-full bg-blue-800/50 text-blue-200 text-sm font-semibold tracking-widest mb-6 border border-blue-700/50 uppercase">
+                    Ebook Interativo
+                </span>
+                
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold font-serif mb-6 leading-tight drop-shadow-lg">
+                    Fundamentos da Contabilidade
+                </h1>
+                
+                <p class="text-xl md:text-2xl text-blue-200 mb-10 font-light max-w-2xl mx-auto">
+                    Eixo 1: A linguagem dos negócios, princípios e estrutura patrimonial
+                </p>
+                
+                <div class="w-24 h-1 bg-blue-500 mx-auto mb-10 rounded-full opacity-70"></div>
+                
+                <p class="text-slate-300 mb-12 text-lg">
+                    Elaborado por <strong class="text-white font-medium">Anderson Daniel Vieira</strong>
+                </p>
+                
+                <button onclick="enterEbook()" class="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-300 bg-blue-600 rounded-xl hover:bg-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-600/50 shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_30px_rgba(37,99,235,0.6)] hover:-translate-y-1">
+                    Acessar o Ebook
+                    <i data-lucide="arrow-right" class="ml-3 w-6 h-6 group-hover:translate-x-2 transition-transform"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 lg:w-80 bg-white border-r border-slate-200 flex flex-col hidden md:flex z-10 shadow-lg">
+        <div class="p-6 border-b border-slate-200 bg-blue-600 text-white">
+            <button onclick="showCover()" class="flex items-center text-blue-200 hover:text-white text-sm font-medium mb-4 transition-colors group">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-1 group-hover:-translate-x-1 transition-transform"></i> Voltar à Capa
+            </button>
+            <h1 class="text-xl font-bold font-serif">Ebook Interativo</h1>
+            <p class="text-blue-100 text-sm mt-1">Eixo 1: Fundamentos da Contabilidade</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4" id="nav-menu">
+            <!-- Navigation items injected via JS -->
+        </nav>
+        <div class="p-4 border-t border-slate-200 text-xs text-slate-500 text-center">
+            Baseado nos documentos de estudo do Eixo 1.
+        </div>
+    </aside>
+
+    <!-- Mobile Header & Menu Toggle -->
+    <div class="md:hidden fixed top-0 left-0 right-0 bg-blue-600 text-white p-4 flex items-center z-20 shadow-md">
+        <button onclick="showCover()" class="p-2 mr-3 hover:bg-blue-700 rounded transition-colors group" aria-label="Voltar à Capa">
+            <i data-lucide="arrow-left" class="group-hover:-translate-x-1 transition-transform"></i>
+        </button>
+        <h1 class="text-lg font-bold flex-1 truncate">Fundamentos da Contabilidade</h1>
+        <button id="mobile-menu-btn" class="p-2 hover:bg-blue-700 rounded transition-colors">
+            <i data-lucide="menu"></i>
+        </button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative pt-16 md:pt-0 bg-slate-50">
+        <!-- Progress Bar -->
+        <div class="fixed top-0 md:top-0 left-0 md:left-64 lg:left-80 right-0 h-1 bg-slate-200 z-30">
+            <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="max-w-4xl mx-auto p-6 md:p-12 pb-24" id="content-container">
+            
+            <!-- Chapter 1: Introdução -->
+            <section id="chapter-1" class="chapter-content active">
+                <div class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-4">Capítulo 1</div>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">A Ciência da Contabilidade</h2>
+                
+                <div class="prose prose-lg max-w-none text-slate-700">
+                    <p class="lead text-xl text-slate-600 font-medium mb-6">A contabilidade é muito mais do que apenas matemática e impostos. Ela é a verdadeira <strong>linguagem dos negócios</strong>!</p>
+                    
+                    <p>A Contabilidade é uma <strong>ciência social aplicada</strong> com metodologia concebida para captar, registrar, acumular, resumir e interpretar os fenômenos que afetam as situações patrimoniais, financeiras e econômicas de qualquer entidade (seja pessoa física, empresa, governo, etc.).</p>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 my-8">
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center"><i data-lucide="history" class="w-6 h-6 mr-2 text-blue-500"></i> Evolução Histórica</h3>
+                        <p>A contabilidade evoluiu com a humanidade há milênios, mas o grande divisor de águas ocorreu no Renascimento com <strong>Luca Pacioli</strong> (1494). Ele sistematizou o famoso <em>Método das Partidas Dobradas</em>, a regra de ouro usada mundialmente até hoje.</p>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mt-8 mb-4">As 4 Técnicas Contábeis</h3>
+                    <p>Para atingir seu objetivo de fornecer informações úteis para a tomada de decisões, a contabilidade utiliza quatro técnicas fundamentais. <strong>Clique nos cartões abaixo para descobri-las:</strong></p>
+                    
+                    <!-- Interactive Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+                        <div class="group perspective-1000 h-32 cursor-pointer">
+                            <div class="relative w-full h-full transition-transform duration-500 transform-style-3d group-hover:rotate-y-180">
+                                <div class="absolute inset-0 bg-blue-50 rounded-xl border border-blue-100 flex items-center justify-center backface-hidden shadow-sm">
+                                    <h4 class="text-lg font-bold text-blue-800">1. Escrituração</h4>
+                                </div>
+                                <div class="absolute inset-0 bg-blue-600 text-white rounded-xl flex items-center justify-center backface-hidden rotate-y-180 p-4 text-center shadow-lg">
+                                    <p class="text-sm">Registro metódico e contínuo de todos os fatos contábeis que ocorrem na empresa.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group perspective-1000 h-32 cursor-pointer">
+                            <div class="relative w-full h-full transition-transform duration-500 transform-style-3d group-hover:rotate-y-180">
+                                <div class="absolute inset-0 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-center backface-hidden shadow-sm">
+                                    <h4 class="text-lg font-bold text-emerald-800">2. Demonstrações</h4>
+                                </div>
+                                <div class="absolute inset-0 bg-emerald-600 text-white rounded-xl flex items-center justify-center backface-hidden rotate-y-180 p-4 text-center shadow-lg">
+                                    <p class="text-sm">Exposição estruturada da situação patrimonial e do desempenho financeiro (Ex: Balanço Patrimonial).</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group perspective-1000 h-32 cursor-pointer">
+                            <div class="relative w-full h-full transition-transform duration-500 transform-style-3d group-hover:rotate-y-180">
+                                <div class="absolute inset-0 bg-purple-50 rounded-xl border border-purple-100 flex items-center justify-center backface-hidden shadow-sm">
+                                    <h4 class="text-lg font-bold text-purple-800">3. Auditoria</h4>
+                                </div>
+                                <div class="absolute inset-0 bg-purple-600 text-white rounded-xl flex items-center justify-center backface-hidden rotate-y-180 p-4 text-center shadow-lg">
+                                    <p class="text-sm">Exame de documentos, livros e registros para verificar a exatidão das informações.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group perspective-1000 h-32 cursor-pointer">
+                            <div class="relative w-full h-full transition-transform duration-500 transform-style-3d group-hover:rotate-y-180">
+                                <div class="absolute inset-0 bg-orange-50 rounded-xl border border-orange-100 flex items-center justify-center backface-hidden shadow-sm">
+                                    <h4 class="text-lg font-bold text-orange-800">4. Análise</h4>
+                                </div>
+                                <div class="absolute inset-0 bg-orange-600 text-white rounded-xl flex items-center justify-center backface-hidden rotate-y-180 p-4 text-center shadow-lg">
+                                    <p class="text-sm">Decomposição e interpretação dos dados das demonstrações para conhecer a real situação da empresa.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chapter 2: Princípios -->
+            <section id="chapter-2" class="chapter-content">
+                <div class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-4">Capítulo 2</div>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">Princípios e Normas</h2>
+                
+                <div class="prose prose-lg max-w-none text-slate-700">
+                    <p>Para que os números façam sentido, transmitam a realidade e sejam padronizados, a contabilidade segue princípios rigorosos e características qualitativas, alinhados às normas internacionais (IFRS e CPC).</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                        <div class="bg-white p-6 rounded-xl border-l-4 border-blue-500 shadow-sm">
+                            <div class="flex items-center mb-3">
+                                <i data-lucide="shield" class="w-8 h-8 text-blue-500 mr-3"></i>
+                                <h3 class="text-xl font-bold text-slate-800 m-0">Princípio da Entidade</h3>
+                            </div>
+                            <p class="text-sm">O patrimônio da empresa não se mistura com o patrimônio dos seus sócios ou proprietários. A empresa tem vida própria.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl border-l-4 border-amber-500 shadow-sm">
+                            <div class="flex items-center mb-3">
+                                <i data-lucide="calendar-clock" class="w-8 h-8 text-amber-500 mr-3"></i>
+                                <h3 class="text-xl font-bold text-slate-800 m-0">Regime de Competência</h3>
+                            </div>
+                            <p class="text-sm">Receitas e despesas são registradas no exato momento em que ocorrem (fato gerador), independentemente de quando o dinheiro efetivamente entra ou sai do caixa.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mt-8 mb-4">Características Qualitativas da Informação</h3>
+                    <p>A informação contábil deve ser útil para os investidores, credores e gestores. Para isso, ela deve possuir características fundamentais:</p>
+                    
+                    <ul class="space-y-4 my-6 list-none pl-0">
+                        <li class="flex items-start bg-slate-100 p-4 rounded-lg">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-green-500 mr-3 mt-1 flex-shrink-0"></i>
+                            <div>
+                                <strong>Relevância:</strong> A informação deve ser capaz de fazer diferença nas decisões tomadas pelos usuários (valor preditivo e confirmatório).
+                            </div>
+                        </li>
+                        <li class="flex items-start bg-slate-100 p-4 rounded-lg">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-green-500 mr-3 mt-1 flex-shrink-0"></i>
+                            <div>
+                                <strong>Fidedignidade (Representação Fiel):</strong> A informação precisa representar fielmente os fenômenos que se propõe a representar, sendo completa, neutra e livre de erros.
+                            </div>
+                        </li>
+                        <li class="flex items-start bg-slate-100 p-4 rounded-lg">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-green-500 mr-3 mt-1 flex-shrink-0"></i>
+                            <div>
+                                <strong>Comparabilidade, Verificabilidade, Tempestividade e Compreensibilidade:</strong> São as características de <em>melhoria</em> que tornam a informação ainda mais útil e transparente.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Chapter 3: O Patrimônio -->
+            <section id="chapter-3" class="chapter-content">
+                <div class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-4">Capítulo 3</div>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">O Patrimônio</h2>
+                
+                <div class="prose prose-lg max-w-none text-slate-700">
+                    <p>O objeto de estudo da contabilidade é o <strong>Patrimônio</strong>. Ele é definido como o conjunto de Bens, Direitos e Obrigações vinculados a uma entidade.</p>
+                    
+                    <div class="bg-slate-800 text-white p-8 rounded-2xl shadow-lg my-8 text-center">
+                        <h3 class="text-xl font-medium text-slate-300 mb-2">A Equação Patrimonial Básica</h3>
+                        <div class="text-4xl md:text-5xl font-bold font-mono tracking-wider text-blue-400">
+                            A = P + PL
+                        </div>
+                        <p class="text-sm text-slate-400 mt-4">Ativo = Passivo + Patrimônio Líquido</p>
+                    </div>
+
+                    <p>Vamos entender a estrutura do Balanço Patrimonial através da interação abaixo. <strong>Passe o mouse (ou toque) sobre cada bloco:</strong></p>
+
+                    <!-- Interactive Balance Sheet -->
+                    <div class="flex flex-col md:flex-row gap-4 my-8">
+                        <!-- Ativo -->
+                        <div class="flex-1 group cursor-pointer">
+                            <div class="bg-emerald-100 border-2 border-emerald-500 rounded-xl p-6 h-full transition-all duration-300 group-hover:bg-emerald-500 group-hover:text-white">
+                                <h3 class="text-2xl font-bold text-emerald-800 group-hover:text-white flex items-center justify-between mb-4">
+                                    ATIVO (A)
+                                    <i data-lucide="trending-up" class="w-6 h-6 opacity-50"></i>
+                                </h3>
+                                <p class="font-medium">Aplicações de Recursos</p>
+                                <div class="mt-4 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    <p>Compreende os <strong>Bens</strong> (caixa, veículos, imóveis, estoques) e os <strong>Direitos</strong> (dinheiro a receber de clientes).</p>
+                                    <p class="mt-2 text-xs bg-emerald-600/50 p-2 rounded">Ordem: Organizado por grau decrescente de <strong>Liquidez</strong> (facilidade de virar dinheiro).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Passivo & PL -->
+                        <div class="flex-1 flex flex-col gap-4">
+                            <!-- Passivo -->
+                            <div class="group cursor-pointer flex-1">
+                                <div class="bg-rose-100 border-2 border-rose-500 rounded-xl p-6 h-full transition-all duration-300 group-hover:bg-rose-500 group-hover:text-white">
+                                    <h3 class="text-2xl font-bold text-rose-800 group-hover:text-white flex items-center justify-between mb-2">
+                                        PASSIVO (P)
+                                        <i data-lucide="trending-down" class="w-6 h-6 opacity-50"></i>
+                                    </h3>
+                                    <p class="font-medium">Capital de Terceiros</p>
+                                    <div class="mt-2 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                        <p>Compreende as <strong>Obrigações</strong> e dívidas da empresa (fornecedores, impostos, empréstimos).</p>
+                                        <p class="mt-2 text-xs bg-rose-600/50 p-2 rounded">Ordem: Organizado por grau decrescente de <strong>Exigibilidade</strong> (prazo de vencimento).</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Patrimônio Líquido -->
+                            <div class="group cursor-pointer flex-1">
+                                <div class="bg-indigo-100 border-2 border-indigo-500 rounded-xl p-6 h-full transition-all duration-300 group-hover:bg-indigo-500 group-hover:text-white">
+                                    <h3 class="text-2xl font-bold text-indigo-800 group-hover:text-white flex items-center justify-between mb-2">
+                                        PATRIMÔNIO LÍQUIDO (PL)
+                                        <i data-lucide="pie-chart" class="w-6 h-6 opacity-50"></i>
+                                    </h3>
+                                    <p class="font-medium">Capital Próprio</p>
+                                    <div class="mt-2 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                        <p>A riqueza real da empresa. É o capital investido pelos sócios mais os lucros acumulados (ou menos os prejuízos).</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chapter 4: Partidas Dobradas -->
+            <section id="chapter-4" class="chapter-content">
+                <div class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-4">Capítulo 4</div>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">Método das Partidas Dobradas</h2>
+                
+                <div class="prose prose-lg max-w-none text-slate-700">
+                    <p>O coração da escrituração contábil é o <strong>Método das Partidas Dobradas</strong>. Criado na Itália e formalizado por Frei Luca Pacioli, o método baseia-se num princípio fundamental e inquebrável:</p>
+
+                    <blockquote class="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-r-lg text-xl italic text-slate-800 my-8 shadow-sm">
+                        "Não há devedor sem credor."
+                        <span class="block text-sm not-italic font-bold mt-2 text-blue-600">— Para cada Débito, existe um Crédito de igual valor.</span>
+                    </blockquote>
+
+                    <p>Isso garante que a equação patrimonial ($A = P + PL$) esteja sempre em equilíbrio. Veja um exemplo prático:</p>
+
+                    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden my-6 shadow-sm">
+                        <div class="bg-slate-100 p-4 border-b border-slate-200 font-bold text-slate-700 flex items-center">
+                            <i data-lucide="store" class="mr-2 w-5 h-5"></i> Exemplo: Compra de um Veículo à vista (R$ 50.000)
+                        </div>
+                        <div class="p-6">
+                            <div class="flex flex-col md:flex-row gap-6 items-center justify-center">
+                                <div class="bg-red-50 p-4 rounded-lg w-full md:w-1/2 text-center border border-red-200">
+                                    <span class="block text-red-600 font-bold mb-1">CRÉDITO (Origem)</span>
+                                    <span class="text-slate-800">Sai do Conta Caixa (Ativo)</span>
+                                    <span class="block text-xl font-bold mt-2">- R$ 50.000</span>
+                                </div>
+                                <div class="hidden md:block text-slate-400">
+                                    <i data-lucide="arrow-right-left" class="w-8 h-8"></i>
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-lg w-full md:w-1/2 text-center border border-green-200">
+                                    <span class="block text-green-600 font-bold mb-1">DÉBITO (Aplicação)</span>
+                                    <span class="text-slate-800">Entra na Conta Veículos (Ativo)</span>
+                                    <span class="block text-xl font-bold mt-2">+ R$ 50.000</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-center mt-4 text-slate-500">O total do Ativo não mudou, apenas a composição (saiu dinheiro, entrou um bem), mantendo o balanço em equilíbrio perfeito!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chapter 5: Quiz -->
+            <section id="chapter-5" class="chapter-content">
+                <div class="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium mb-4">Avaliação</div>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">Quiz Interativo</h2>
+                <p class="text-lg text-slate-600 mb-8">Teste seus conhecimentos sobre o Eixo 1 de Fundamentos da Contabilidade.</p>
+
+                <div id="quiz-container" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <!-- Quiz Questions Wrapper -->
+                    <div id="questions-wrapper">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <!-- Quiz Results -->
+                    <div id="quiz-results" class="hidden text-center py-8">
+                        <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-blue-100 text-blue-600 mb-4">
+                            <i data-lucide="award" class="w-12 h-12"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold text-slate-800 mb-2">Quiz Concluído!</h3>
+                        <p class="text-xl text-slate-600 mb-6">Você acertou <span id="score-display" class="font-bold text-blue-600 text-2xl">0</span> de 5 perguntas.</p>
+                        
+                        <div id="feedback-message" class="p-4 rounded-lg mb-6 font-medium"></div>
+
+                        <!-- Relatório de Erros -->
+                        <div id="wrong-topics-container" class="hidden text-left bg-red-50 border border-red-200 p-4 rounded-xl mb-6 shadow-sm">
+                            <h4 class="font-bold text-red-800 mb-3 flex items-center"><i data-lucide="alert-triangle" class="w-5 h-5 mr-2"></i> Tópicos sugeridos para revisão:</h4>
+                            <ul id="wrong-topics-list" class="list-none pl-0 m-0 text-sm">
+                                <!-- Injected via JS -->
+                            </ul>
+                        </div>
+
+                        <button onclick="resetQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center mx-auto">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5 mr-2"></i> Tentar Novamente
+                        </button>
+                    </div>
+
+                    <!-- Quiz Navigation -->
+                    <div id="quiz-nav" class="flex justify-between mt-8 border-t border-slate-100 pt-6">
+                        <span id="quiz-progress" class="text-slate-500 font-medium">Pergunta 1 de 5</span>
+                        <button id="next-question-btn" class="px-6 py-2 bg-slate-800 text-white rounded-lg font-medium hover:bg-slate-900 transition-colors hidden disabled:opacity-50">
+                            Próxima <i data-lucide="arrow-right" class="w-4 h-4 inline ml-1"></i>
+                        </button>
+                        <button id="finish-quiz-btn" class="px-6 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors hidden">
+                            Ver Resultados
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chapter 6: Considerações Finais -->
+            <section id="chapter-6" class="chapter-content">
+                <div class="inline-block px-3 py-1 bg-slate-200 text-slate-700 rounded-full text-sm font-medium mb-4">Encerramento</div>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">Considerações Finais</h2>
+                
+                <div class="prose prose-lg max-w-none text-slate-700">
+                    <p>Parabéns por concluir este material interativo sobre o <strong>Eixo 1: Fundamentos da Contabilidade</strong>. Esperamos que esta jornada de aprendizado tenha sido valiosa e que os conceitos de Patrimônio, Princípios Contábeis e Método das Partidas Dobradas formem uma base sólida para seus próximos passos e disciplinas.</p>
+                    <div class="mt-12 p-8 bg-slate-100/80 rounded-2xl text-center border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10">
+                            <i data-lucide="book-open" class="w-24 h-24"></i>
+                        </div>
+                        <p class="text-xl md:text-2xl font-serif text-slate-800 font-bold m-0 z-10 relative">Elaborado por Anderson Daniel Vieira</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Navigation Footer -->
+            <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between items-center" id="footer-nav">
+                <button id="btn-prev" class="flex items-center text-slate-500 hover:text-blue-600 transition-colors disabled:opacity-30 disabled:hover:text-slate-500">
+                    <i data-lucide="chevron-left" class="w-5 h-5 mr-1"></i> Anterior
+                </button>
+                <button id="btn-next" class="flex items-center text-white bg-blue-600 px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-30 disabled:hover:bg-blue-600">
+                    Próximo <i data-lucide="chevron-right" class="w-5 h-5 ml-1"></i>
+                </button>
+            </div>
+            
+        </div>
+    </main>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- COVER PAGE LOGIC ---
+        function enterEbook() {
+            const cover = document.getElementById('cover-page');
+            cover.classList.add('cover-fade-out');
+            
+            // Inicia o contexto de áudio em background para desbloquear o som nos navegadores
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // Remove o elemento do DOM após a animação (700ms)
+            setTimeout(() => {
+                cover.style.display = 'none';
+            }, 700);
+        }
+
+        function showCover() {
+            const cover = document.getElementById('cover-page');
+            cover.style.display = 'flex';
+            
+            // Restaura o display e remove a classe de fade-out com um pequeno atraso
+            setTimeout(() => {
+                cover.classList.remove('cover-fade-out');
+            }, 10);
+            
+            // Oculta o menu mobile se estiver aberto ao voltar
+            if(window.innerWidth < 768) {
+                document.querySelector('aside').classList.add('hidden');
+            }
+        }
+
+        // --- AUDIO ENGINE ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            // Garante que o contexto de áudio seja retomado após interação do usuário
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'correct') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // Nota Dó (C5)
+                oscillator.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1); // Nota Lá (A5)
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'incorrect') {
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(300, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.2); // Descendente
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // --- CHAPTER NAVIGATION LOGIC ---
+        const chapters = [
+            { id: 1, title: 'Introdução e História', icon: 'book-open' },
+            { id: 2, title: 'Princípios e Qualidade', icon: 'scale' },
+            { id: 3, title: 'O Patrimônio', icon: 'pie-chart' },
+            { id: 4, title: 'Partidas Dobradas', icon: 'arrow-right-left' },
+            { id: 5, title: 'Quiz Interativo', icon: 'check-square' },
+            { id: 6, title: 'Considerações Finais', icon: 'award' }
+        ];
+
+        let currentChapter = 1;
+        const totalChapters = chapters.length;
+
+        function renderSidebar() {
+            const nav = document.getElementById('nav-menu');
+            nav.innerHTML = chapters.map(ch => `
+                <button onclick="goToChapter(${ch.id})" id="nav-btn-${ch.id}" class="w-full flex items-center px-6 py-3 text-left transition-colors border-l-4 ${currentChapter === ch.id ? 'bg-blue-50 border-blue-600 text-blue-700 font-medium' : 'border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'}">
+                    <i data-lucide="${ch.icon}" class="w-5 h-5 mr-3 ${currentChapter === ch.id ? 'text-blue-600' : 'text-slate-400'}"></i>
+                    ${ch.title}
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateProgress() {
+            const percentage = ((currentChapter - 1) / (totalChapters - 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        function goToChapter(id) {
+            // Hide current
+            document.getElementById(`chapter-${currentChapter}`).classList.remove('active');
+            
+            // Update state
+            currentChapter = id;
+            
+            // Show new
+            document.getElementById(`chapter-${currentChapter}`).classList.add('active');
+            
+            // Update UI elements
+            renderSidebar();
+            updateProgress();
+            
+            // Update Footer Buttons
+            document.getElementById('btn-prev').disabled = currentChapter === 1;
+            
+            const btnNext = document.getElementById('btn-next');
+            if (currentChapter === totalChapters) {
+                btnNext.style.display = 'none';
+            } else {
+                btnNext.style.display = 'flex';
+            }
+
+            // Scroll to top
+            document.querySelector('main').scrollTo(0, 0);
+
+            // Close mobile menu if open
+            if(window.innerWidth < 768) {
+                document.querySelector('aside').classList.add('hidden');
+            }
+        }
+
+        // Footer buttons listeners
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            if (currentChapter > 1) goToChapter(currentChapter - 1);
+        });
+        
+        document.getElementById('btn-next').addEventListener('click', () => {
+            if (currentChapter < totalChapters) goToChapter(currentChapter + 1);
+        });
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.querySelector('aside').classList.toggle('hidden');
+            document.querySelector('aside').classList.toggle('fixed');
+            document.querySelector('aside').classList.toggle('inset-y-0');
+            document.querySelector('aside').classList.toggle('left-0');
+        });
+
+        // --- QUIZ LOGIC ---
+        const quizQuestions = [
+            {
+                question: "Qual é o principal objetivo da Contabilidade?",
+                options: [
+                    "Apenas calcular impostos para o governo.",
+                    "Fornecer informações úteis para a tomada de decisões.",
+                    "Garantir que a empresa nunca tenha prejuízo.",
+                    "Substituir a administração da empresa."
+                ],
+                correct: 1,
+                topic: "Objetivos e Definição da Contabilidade"
+            },
+            {
+                question: "O que define o Princípio da Entidade?",
+                options: [
+                    "O dinheiro da empresa não deve se misturar com o dos sócios.",
+                    "As receitas só são registradas quando o dinheiro entra no caixa.",
+                    "Para cada débito, existe um crédito.",
+                    "A empresa deve sempre priorizar o lucro."
+                ],
+                correct: 0,
+                topic: "Princípios Contábeis (Princípio da Entidade)"
+            },
+            {
+                question: "Qual é a Equação Patrimonial Básica correta?",
+                options: [
+                    "Ativo = Passivo - Patrimônio Líquido",
+                    "Passivo = Ativo + Patrimônio Líquido",
+                    "Ativo = Passivo + Patrimônio Líquido",
+                    "Patrimônio Líquido = Ativo + Passivo"
+                ],
+                correct: 2,
+                topic: "O Patrimônio (Equação Patrimonial)"
+            },
+            {
+                question: "No Balanço Patrimonial, o Ativo é composto por:",
+                options: [
+                    "Apenas pelas obrigações e dívidas da empresa.",
+                    "Pelo capital social e reservas de lucro.",
+                    "Apenas pelos lucros do período.",
+                    "Pelos Bens e Direitos da entidade."
+                ],
+                correct: 3,
+                topic: "Balanço Patrimonial (O Ativo)"
+            },
+            {
+                question: "Quem sistematizou o Método das Partidas Dobradas no período do Renascimento?",
+                options: [
+                    "Vincenzo Masi",
+                    "Antônio Lopes de Sá",
+                    "Sérgio de Iudícibus",
+                    "Luca Pacioli"
+                ],
+                correct: 3,
+                topic: "Evolução Histórica da Contabilidade"
+            },
+            {
+                question: "De acordo com o Regime de Competência, quando as receitas e despesas devem ser registradas?",
+                options: [
+                    "No momento em que o dinheiro entra ou sai do caixa.",
+                    "Apenas no final do ano contábil.",
+                    "No momento em que ocorrem (fato gerador), independentemente do pagamento.",
+                    "Quando a diretoria aprovar o balanço."
+                ],
+                correct: 2,
+                topic: "Princípios Contábeis (Regime de Competência)"
+            },
+            {
+                question: "Qual destas é uma característica qualitativa FUNDAMENTAL da informação contábil?",
+                options: [
+                    "Tempestividade",
+                    "Relevância",
+                    "Comparabilidade",
+                    "Verificabilidade"
+                ],
+                correct: 1,
+                topic: "Características Qualitativas da Informação"
+            },
+            {
+                question: "Qual técnica contábil consiste no registro metódico e contínuo de todos os fatos que ocorrem na empresa?",
+                options: [
+                    "Auditoria",
+                    "Demonstrações",
+                    "Análise de Balanços",
+                    "Escrituração"
+                ],
+                correct: 3,
+                topic: "As Quatro Técnicas Contábeis"
+            },
+            {
+                question: "As dívidas e obrigações da empresa com terceiros (como fornecedores e impostos) são classificadas em qual grupo?",
+                options: [
+                    "Ativo Circulante",
+                    "Passivo",
+                    "Patrimônio Líquido",
+                    "Despesas Administrativas"
+                ],
+                correct: 1,
+                topic: "Balanço Patrimonial (O Passivo)"
+            },
+            {
+                question: "Qual contador e pesquisador brasileiro formou as bases da escola neopatrimonialista?",
+                options: [
+                    "Luca Pacioli",
+                    "Vincenzo Masi",
+                    "Antônio Lopes de Sá",
+                    "Ernesto Rubens Gelbcke"
+                ],
+                correct: 2,
+                topic: "História e Escolas Contábeis"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        let wrongTopics = [];
+
+        function renderQuiz() {
+            const wrapper = document.getElementById('questions-wrapper');
+            wrapper.innerHTML = '';
+
+            quizQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.id = `question-${index}`;
+                questionDiv.className = `quiz-question ${index === 0 ? 'block' : 'hidden'} animate-[fadeIn_0.3s_ease-in-out]`;
+                
+                let optionsHTML = q.options.map((opt, optIndex) => `
+                    <button onclick="selectOption(${index}, ${optIndex})" id="btn-opt-${index}-${optIndex}" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-all mb-3 font-medium text-slate-700">
+                        ${opt}
+                    </button>
+                `).join('');
+
+                questionDiv.innerHTML = `
+                    <h3 class="text-xl font-bold text-slate-800 mb-6">${index + 1}. ${q.question}</h3>
+                    <div class="options-container">
+                        ${optionsHTML}
+                    </div>
+                `;
+                wrapper.appendChild(questionDiv);
+            });
+
+            updateQuizNav();
+        }
+
+        function selectOption(qIndex, optIndex) {
+            // Se já respondeu esta, não faz nada
+            if (userAnswers[qIndex] !== undefined) return;
+            
+            userAnswers[qIndex] = optIndex;
+            const correctIndex = quizQuestions[qIndex].correct;
+            
+            // Bloqueia todos os botões desta pergunta
+            const btns = document.querySelectorAll(`[id^="btn-opt-${qIndex}-"]`);
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-blue-400', 'hover:bg-blue-50', 'border-slate-200');
+                
+                if (i === correctIndex) {
+                    // Correta fica verde
+                    btn.classList.add('border-green-500', 'bg-green-50', 'text-green-800');
+                    // Add icone
+                    btn.innerHTML = `<div class="flex justify-between items-center w-full"><span>${btn.innerText}</span> <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i></div>`;
+                } else if (i === optIndex && i !== correctIndex) {
+                    // Selecionada e errada fica vermelha
+                    btn.classList.add('border-red-500', 'bg-red-50', 'text-red-800');
+                    btn.innerHTML = `<div class="flex justify-between items-center w-full"><span>${btn.innerText}</span> <i data-lucide="x-circle" class="w-5 h-5 text-red-600"></i></div>`;
+                } else {
+                    // Resto fica apagado
+                    btn.classList.add('border-slate-200', 'opacity-50');
+                }
+            });
+
+            lucide.createIcons();
+
+            if (optIndex === correctIndex) {
+                score++;
+                playSound('correct');
+            } else {
+                wrongTopics.push(quizQuestions[qIndex].topic);
+                playSound('incorrect');
+            }
+
+            // Exibir botão próximo
+            if (qIndex < quizQuestions.length - 1) {
+                document.getElementById('next-question-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('finish-quiz-btn').classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('next-question-btn').addEventListener('click', () => {
+            document.getElementById(`question-${currentQuestion}`).classList.add('hidden');
+            currentQuestion++;
+            document.getElementById(`question-${currentQuestion}`).classList.remove('hidden');
+            
+            document.getElementById('next-question-btn').classList.add('hidden');
+            updateQuizNav();
+        });
+
+        document.getElementById('finish-quiz-btn').addEventListener('click', () => {
+            document.getElementById('questions-wrapper').classList.add('hidden');
+            document.getElementById('quiz-nav').classList.add('hidden');
+            
+            const results = document.getElementById('quiz-results');
+            results.classList.remove('hidden');
+            
+            document.getElementById('score-display').innerText = score;
+            
+            const feedbackMsg = document.getElementById('feedback-message');
+            const topicsContainer = document.getElementById('wrong-topics-container');
+            const topicsList = document.getElementById('wrong-topics-list');
+            
+            if (score === 10) {
+                feedbackMsg.className = "p-4 rounded-lg mb-6 font-medium bg-green-100 text-green-800";
+                feedbackMsg.innerText = "Excelente! Você dominou perfeitamente os fundamentos da contabilidade.";
+                topicsContainer.classList.add('hidden');
+            } else if (score >= 6) {
+                feedbackMsg.className = "p-4 rounded-lg mb-6 font-medium bg-blue-100 text-blue-800";
+                feedbackMsg.innerText = "Muito bom! Você compreendeu bem a maior parte dos conceitos centrais.";
+            } else {
+                feedbackMsg.className = "p-4 rounded-lg mb-6 font-medium bg-orange-100 text-orange-800";
+                feedbackMsg.innerText = "Sugerimos que reveja os capítulos e o relatório abaixo para fixar melhor os conceitos.";
+            }
+
+            // Renderizar tópicos incorretos
+            if (wrongTopics.length > 0) {
+                topicsContainer.classList.remove('hidden');
+                const uniqueTopics = [...new Set(wrongTopics)]; // Remove tópicos duplicados se houver
+                topicsList.innerHTML = uniqueTopics.map(t => `<li class="flex items-center text-red-700 mb-2 p-2 bg-red-100/50 rounded"><i data-lucide="x" class="w-4 h-4 mr-2"></i> ${t}</li>`).join('');
+                lucide.createIcons();
+            } else {
+                topicsContainer.classList.add('hidden');
+            }
+        });
+
+        function updateQuizNav() {
+            document.getElementById('quiz-progress').innerText = `Pergunta ${currentQuestion + 1} de ${quizQuestions.length}`;
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            wrongTopics = [];
+            
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('questions-wrapper').classList.remove('hidden');
+            document.getElementById('quiz-nav').classList.remove('hidden');
+            document.getElementById('finish-quiz-btn').classList.add('hidden');
+            document.getElementById('next-question-btn').classList.add('hidden');
+            
+            renderQuiz();
+        }
+
+        // Initialize App
+        renderSidebar();
+        renderQuiz();
+        updateProgress();
+
+    </script>
+</body>
+</html>
